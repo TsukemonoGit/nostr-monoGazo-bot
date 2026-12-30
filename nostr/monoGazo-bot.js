@@ -1,4 +1,3 @@
-import WebSocket from "ws";
 import {
   createRxNostr,
   createRxForwardReq,
@@ -7,7 +6,6 @@ import {
   createRxBackwardReq,
   completeOnTimeout,
 } from "rx-nostr";
-import { delay, filter } from "rxjs";
 import { nip19 } from "nostr-tools";
 import env from "dotenv";
 env.config();
@@ -15,6 +13,7 @@ env.config();
 import { exec } from "child_process";
 import { readFile, writeFile } from "fs/promises";
 import { verifier, seckeySigner } from "rx-nostr-crypto";
+import { createRelayWebSocket, relayRetry } from "./relay-connection.js";
 
 const log = (...args) => {
   const timestamp = new Date().toISOString().replace("T", " ").replace("Z", "");
@@ -66,8 +65,12 @@ const metadata = {
 
 const rxNostr = createRxNostr({
   verifier: verifier,
-  websocketCtor: WebSocket,
+  websocketCtor: createRelayWebSocket(error),
+  retry: relayRetry,
   signer: seckeySigner(nsec),
+});
+rxNostr.createConnectionStateObservable().subscribe(({ from, state }) => {
+  log(`relay connection: ${from} -> ${state}`);
 });
 rxNostr.setDefaultRelays([
   "wss://yabu.me", //"wss://relay-jp.nostr.wirednet.jp",
@@ -82,19 +85,6 @@ const observable = rxNostr.use(rxReq).pipe(
   // Uniq by event hash
   uniq(),
 );
-
-//リレーの接続監視、エラーだったら10分待って再接続する
-rxNostr
-  .createConnectionStateObservable()
-  .pipe(
-    //when an error pachet is received
-    filter((packet) => packet.state === "error"),
-    //wait one minute
-    delay(60 * 10000),
-  )
-  .subscribe((packet) => {
-    rxNostr.reconnect(packet.from);
-  });
 
 //書き込む前に書き込めるリレーを確認してみる
 const writeRelays = () => {

@@ -41,6 +41,10 @@ node monoGazo-bot.js
 - `wss://yabu.me`
 - `wss://x.kojira.io`
 
+接続が切れた場合は、リレーごとに1分間隔で最大20回再接続を試みる。再接続後は購読を再開する。再試行を使い切った後に回線が復旧しても、自動では再接続されないため、ボットの再起動が必要。リレーに接続を拒否された場合や、切断を検知できない場合も別途確認が必要。
+
+接続状態は `sudo tail -f /var/log/supervisor/monoGazo.log` で確認できる。`connected` は接続成功、`waiting-for-retrying` は次の再試行待ちを表す。変更を稼働中のプロセスに反映するには `sudo supervisorctl restart monoGazo` を実行する。
+
 ## コマンド一覧
 
 ### 通常投稿（リプライ不要）
