@@ -4,7 +4,7 @@
   "description": "",
   "scripts": {
     "prebuild": "cp ../imageList.json src/assets/data/",
-    "prepare": "panda codegen",
+    "prepare": "panda codegen --clean",
     "start": "vite",
     "dev": "vite",
     "build": "vite build",
@@ -12,7 +12,8 @@
   },
   "license": "MIT",
   "devDependencies": {
-    "@pandacss/dev": "^2.3.0",
+    "@pandacss/dev": "^2.8.0",
+    "@pandacss/preset-base": "^2.8.0",
     "@types/node": "^22.16.4",
     "solid-devtools": "^0.34.3",
     "typescript": "^5.8.3",

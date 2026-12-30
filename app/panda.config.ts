@@ -1,6 +1,8 @@
 import { defineConfig } from "@pandacss/dev"
 
 export default defineConfig({
+    presets: ["@pandacss/preset-base"],
+
     // Whether to use css reset
     preflight: true,
     
